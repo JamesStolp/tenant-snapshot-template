@@ -10,8 +10,8 @@ permissions:
 
 jobs:
   sync:
-    uses: JamesStolp/contextual-snapshot-export-action-ts/.github/workflows/reusable-sync.yml@v1
+    uses: ContextualScratchpad/contextual-tenant-sync/.github/workflows/reusable-sync.yml@v1
     with:
       tenant_id: ${{ vars.CTXL_TENANT_ID }}
-      silo:      ${{ vars.CTXL_SILO }}
+      silo: ${{ vars.CTXL_SILO }}
     secrets: inherit
