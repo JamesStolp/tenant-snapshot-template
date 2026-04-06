@@ -13,8 +13,8 @@ Five steps. Steps 1–4 are `gh` commands. Step 5 is one click in GitHub.
 ### Step 1 — Set config variables (non-sensitive)
 
 ```bash
-gh variable set CTXL_TENANT_ID --body "<your-tenant-id>" --repo JamesStolp/<repo-name>
-gh variable set CTXL_SILO --body "<dev|prod|qa>" --repo JamesStolp/<repo-name>
+gh variable set CTXL_TENANT_ID --body "<tenant-id>" --repo JamesStolp/snapshot-<tenant-id>--<silo>
+gh variable set CTXL_SILO      --body "<silo>"      --repo JamesStolp/snapshot-<tenant-id>--<silo>
 ```
 
 `CTXL_TENANT_ID` is the subdomain segment of your platform URLs. For example, if your platform URL is `https://native-object.acme.my.dev.contextual.io` then `CTXL_TENANT_ID` is `acme`.
@@ -24,8 +24,8 @@ gh variable set CTXL_SILO --body "<dev|prod|qa>" --repo JamesStolp/<repo-name>
 Obtain a Client ID and Client Secret from the Contextual platform UI: **Settings → API Keys → Create Key**. Name it something like `snapshot-sync-bot`.
 
 ```bash
-gh secret set CTXL_CLIENT_ID --repo JamesStolp/<repo-name>
-gh secret set CTXL_CLIENT_SECRET --repo JamesStolp/<repo-name>
+gh secret set CTXL_CLIENT_ID     --repo JamesStolp/snapshot-<tenant-id>--<silo>
+gh secret set CTXL_CLIENT_SECRET --repo JamesStolp/snapshot-<tenant-id>--<silo>
 ```
 
 Each command will prompt you to paste the value without it appearing in the terminal.
@@ -33,7 +33,7 @@ Each command will prompt you to paste the value without it appearing in the term
 ### Step 3 — Trigger the first sync
 
 ```bash
-gh workflow run sync.yml --repo JamesStolp/<repo-name>
+gh workflow run sync.yml --repo JamesStolp/snapshot-<tenant-id>--<silo>
 ```
 
 This runs the full export, populates `tenant-snapshot/`, generates `.rules` and `CLAUDE.md`, and commits the result. Takes about 15–30 seconds depending on tenant size.
@@ -104,17 +104,16 @@ NOTES.md                      ← shared session notes
 ## Day-to-day usage
 
 ```bash
-git pull                          # get latest snapshot before a session
 gh workflow run sync.yml \
-  --repo JamesStolp/<repo-name>   # trigger immediate sync outside the schedule
+  --repo JamesStolp/snapshot-<tenant-id>--<silo>   # trigger immediate sync outside the schedule
 ```
 
 Get example records for object types (not committed to git):
 
 ```bash
-gh run list --repo JamesStolp/<repo-name> --workflow=sync.yml --limit 1
+gh run list --repo JamesStolp/snapshot-<tenant-id>--<silo> --workflow=sync.yml --limit 1
 gh run download <run-id> \
-  --repo JamesStolp/<repo-name> \
+  --repo JamesStolp/snapshot-<tenant-id>--<silo> \
   -n object-type-examples \
   --dir tenant-snapshot/components/object-types
 ```
