@@ -2,7 +2,7 @@
 
 This is the template repository for Contextual platform tenant snapshot repos. It contains the scaffold every tenant snapshot repo starts from.
 
-**You are seeing this because you just created a new repo from this template.** Follow the steps below to finish setup. Once complete, replace this README with a tenant-specific one (see [speedrun-snapshot](https://github.com/JamesStolp/speedrun-snapshot) as a reference).
+**You are seeing this because you just created a new repo from this template.** Follow the steps below to finish setup. Once complete, replace this README with a tenant-specific one.
 
 ---
 
@@ -13,8 +13,8 @@ Five steps. Steps 1–4 are `gh` commands. Step 5 is one click in GitHub.
 ### Step 1 — Set config variables (non-sensitive)
 
 ```bash
-gh variable set CTXL_TENANT_ID --body "<tenant-id>" --repo JamesStolp/snapshot-<tenant-id>--<silo>
-gh variable set CTXL_SILO      --body "<silo>"      --repo JamesStolp/snapshot-<tenant-id>--<silo>
+gh variable set CTXL_TENANT_ID --body "<tenant-id>" --repo ContextualScratchpad/snapshot-<tenant-id>--<silo>
+gh variable set CTXL_SILO      --body "<silo>"      --repo ContextualScratchpad/snapshot-<tenant-id>--<silo>
 ```
 
 `CTXL_TENANT_ID` is the subdomain segment of your platform URLs. For example, if your platform URL is `https://native-object.acme.my.dev.contextual.io` then `CTXL_TENANT_ID` is `acme`.
@@ -24,8 +24,8 @@ gh variable set CTXL_SILO      --body "<silo>"      --repo JamesStolp/snapshot-<
 Obtain a Client ID and Client Secret from the Contextual platform UI: **Settings → API Keys → Create Key**. Name it something like `snapshot-sync-bot`.
 
 ```bash
-gh secret set CTXL_CLIENT_ID     --repo JamesStolp/snapshot-<tenant-id>--<silo>
-gh secret set CTXL_CLIENT_SECRET --repo JamesStolp/snapshot-<tenant-id>--<silo>
+gh secret set CTXL_CLIENT_ID     --repo ContextualScratchpad/snapshot-<tenant-id>--<silo>
+gh secret set CTXL_CLIENT_SECRET --repo ContextualScratchpad/snapshot-<tenant-id>--<silo>
 ```
 
 Each command will prompt you to paste the value without it appearing in the terminal.
@@ -33,7 +33,7 @@ Each command will prompt you to paste the value without it appearing in the term
 ### Step 3 — Trigger the first sync
 
 ```bash
-gh workflow run sync.yml --repo JamesStolp/snapshot-<tenant-id>--<silo>
+gh workflow run sync.yml --repo ContextualScratchpad/snapshot-<tenant-id>--<silo>
 ```
 
 This runs the full export, populates `tenant-snapshot/`, generates `.rules` and `CLAUDE.md`, and commits the result. Takes about 15–30 seconds depending on tenant size.
@@ -64,12 +64,11 @@ git push origin setup/tenant-context
 
 ## What happens on every sync run
 
-The scheduled workflow (every 30 minutes) does four things automatically:
+The scheduled workflow (every 30 minutes) does three things automatically:
 
 1. **Syncs `.rules` and `CLAUDE.md` universal sections** from the action repo — any improvements to platform-wide AI instructions propagate to this repo automatically
-2. **Syncs `sync.yml` itself** from the action repo — the workflow is self-updating
-3. **Exports the tenant snapshot** to `tenant-snapshot/` via `contextual-snapshot-export-action`
-4. **Uploads object type examples** as a GitHub Actions artifact (`object-type-examples`, 7-day retention)
+2. **Exports the tenant snapshot** to `tenant-snapshot/` via `contextual-tenant-sync`
+3. **Uploads object type examples** as a GitHub Actions artifact (`object-type-examples`, 7-day retention)
 
 A commit only appears when something actually changed. The tenant sections of `.rules` and `CLAUDE.md` are always preserved through syncs.
 
@@ -105,15 +104,15 @@ NOTES.md                      ← shared session notes
 
 ```bash
 gh workflow run sync.yml \
-  --repo JamesStolp/snapshot-<tenant-id>--<silo>   # trigger immediate sync outside the schedule
+  --repo ContextualScratchpad/snapshot-<tenant-id>--<silo>   # trigger immediate sync outside the schedule
 ```
 
 Get example records for object types (not committed to git):
 
 ```bash
-gh run list --repo JamesStolp/snapshot-<tenant-id>--<silo> --workflow=sync.yml --limit 1
+gh run list --repo ContextualScratchpad/snapshot-<tenant-id>--<silo> --workflow=sync.yml --limit 1
 gh run download <run-id> \
-  --repo JamesStolp/snapshot-<tenant-id>--<silo> \
+  --repo ContextualScratchpad/snapshot-<tenant-id>--<silo> \
   -n object-type-examples \
   --dir tenant-snapshot/components/object-types
 ```
@@ -122,4 +121,4 @@ gh run download <run-id> \
 
 ## Powered by
 
-- [contextual-snapshot-export-action](https://github.com/JamesStolp/contextual-snapshot-export-action) — the action repo that owns `export.py`, `sync.yml`, `.rules`, and `CLAUDE.md` universal sections
+- [contextual-tenant-sync](https://github.com/ContextualScratchpad/contextual-tenant-sync) — the action repo that owns `export.js`, `sync_context_files.js`, `.rules`, and `CLAUDE.md` universal sections
